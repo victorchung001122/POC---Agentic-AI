@@ -1,6 +1,13 @@
 import httpx
 import gradio as gr
+import os
+import sys
 from langchain_deepseek import ChatDeepSeek
+
+# Add project root to path to allow importing from src
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
+
+from src import config
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.prebuilt import create_react_agent
 import asyncio
@@ -114,15 +121,15 @@ async def initialize_mcp_tools_agent():
             {
             "internal_knowledge_base": {
                 "command": "python",
-                "args": ["./mcp_server/internal_knowledge_base_server.py"],
+                "args": ["servers/knowledge_base/main.py"],
                 "transport": "stdio",
                 },
             "task_scheduler": {
                         "command": "python",
-                        "args" : ["./mcp_server/task_scheduler.py"],
+                        "args" : ["servers/task_scheduler/main.py"],
                         "transport": "stdio",
                 }
-            }    
+            }
         ).__aenter__()
         return mcp_tools_agent
 
@@ -165,15 +172,15 @@ async def set_up_loan_officer_escalation_route_agent(llm):
         name="loan_officer_escalation_route_agent"
     )
 
-async def process_query(user_message):  
+async def process_query(user_message):
     llm = ChatDeepSeek(
-    model="deepseek-chat",
-    api_key="sk-4b17e82aaa79439a92e9ae38e2d60a0a",
-    http_client=httpx.Client(verify=False),
-    http_async_client=httpx.AsyncClient(verify=False),
-    temperature=1,
-    max_tokens=500
-)
+        model="deepseek-chat",
+        api_key=config.DEEPSEEK_API_KEY,
+        http_client=httpx.Client(verify=False),
+        http_async_client=httpx.AsyncClient(verify=False),
+        temperature=1,
+        max_tokens=500
+    )
     rejection_agent = await set_up_rejection_agent(llm)
     loan_recommendation_agen = await set_up_loan_recommendation_agent(llm)
     loan_officer_escalation_route_agent= await set_up_loan_officer_escalation_route_agent(llm)

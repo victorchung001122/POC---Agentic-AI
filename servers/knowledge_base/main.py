@@ -9,7 +9,7 @@ import json
 #     )
 # logger = logging.getLogger(__name__)
 
-mcp = FastMCP("knwoledge_base")
+mcp = FastMCP("knowledge_base")
 
 
 @mcp.tool()
